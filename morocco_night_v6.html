@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:wght@400;500;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #050a14; color: #e0eeff; font-family: 'Exo 2', sans-serif; min-height: 100vh; }
+
+  .navbar { background: rgba(5,10,20,0.97); border-bottom: 1.5px solid #1a4aff44; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .logo { font-family: 'Rajdhani', sans-serif; font-size: 21px; font-weight: 700; color: #3a8fff; letter-spacing: 2px; text-transform: uppercase; }
+  .logo span { color: #fff; }
+  .nav-links { display: flex; gap: 5px; flex-wrap: wrap; }
+  .nav-btn { background: transparent; border: 1px solid #1a4aff33; color: #8ab4ff; font-family: 'Exo 2', sans-serif; font-size: 12px; padding: 6px 13px; border-radius: 4px; cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px; }
+  .nav-btn:hover, .nav-btn.active { background: #1a4aff22; border-color: #3a8fff; color: #fff; }
+  .owner-nav-btn { background: transparent; border: 1px solid #ff2a2a33; color: #ff6666; font-family: 'Exo 2', sans-serif; font-size: 12px; padding: 6px 13px; border-radius: 4px; cursor: pointer; transition: all 0.2s; }
+  .owner-nav-btn:hover { background: #ff2a2a11; border-color: #ff4444; color: #ff9999; }
+
+  .hero { text-align: center; padding: 44px 32px 28px; border-bottom: 1px solid #1a4aff22; }
+  .hero h1 { font-family: 'Rajdhani', sans-serif; font-size: 40px; font-weight: 700; color: #fff; letter-spacing: 4px; text-transform: uppercase; }
+  .hero h1 em { color: #3a8fff; font-style: normal; }
+  .hero p { color: #6a9fd8; font-size: 13px; margin-top: 8px; letter-spacing: 1px; text-transform: uppercase; }
+  .status-bar { display: flex; justify-content: center; gap: 22px; margin-top: 16px; flex-wrap: wrap; }
+  .status-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #4a7ab5; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #2ecc71; box-shadow: 0 0 6px #2ecc71; }
+  .dot.blue { background: #3a8fff; box-shadow: 0 0 6px #3a8fff; }
+
+  .rooms-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 24px 28px; max-width: 980px; margin: 0 auto; }
+  .room-card { background: #080f1e; border: 1px solid #1a4aff33; border-radius: 8px; overflow: hidden; transition: border-color 0.2s, transform 0.15s; display: none; }
+  .room-card.visible { display: block; }
+  .room-card:hover { border-color: #3a8fff; transform: translateY(-2px); }
+  .room-header { background: linear-gradient(135deg, #0a1628 0%, #0d1f3e 100%); border-bottom: 1px solid #1a4aff33; padding: 15px 18px; display: flex; align-items: center; gap: 12px; }
+  .room-icon { width: 40px; height: 40px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .icon-blue { background: #0d2a5e; border: 1px solid #1a4aff55; }
+  .icon-gold { background: #2a1a00; border: 1px solid #ff8c0055; }
+  .icon-green { background: #0a2a15; border: 1px solid #00cc6655; }
+  .room-title { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 1px; text-transform: uppercase; }
+  .room-num { font-size: 10px; color: #3a8fff; letter-spacing: 2px; text-transform: uppercase; margin-top: 1px; }
+  .room-body { padding: 16px 18px; }
+  .room-desc { font-size: 13px; color: #5a80b0; line-height: 1.6; margin-bottom: 14px; }
+  .room-features { display: flex; flex-direction: column; gap: 7px; }
+  .feature { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #7aa0cc; padding: 8px 12px; background: #050a14; border-radius: 5px; border: 1px solid #1a4aff1a; }
+  .feature-icon { width: 20px; height: 20px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; background: #0d1f3e; }
+  .links-row { display: flex; gap: 8px; margin-top: 14px; }
+  .link-btn { flex: 1; padding: 9px 8px; border-radius: 5px; font-family: 'Exo 2', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .link-discord { background: #3a2a8e; color: #c0b4ff; }
+  .link-discord:hover { background: #4a3aae; color: #fff; }
+  .link-roblox { background: #8e0a0a; color: #ffb4b4; }
+  .link-roblox:hover { background: #ae1a1a; color: #fff; }
+  .action-btn { width: 100%; margin-top: 12px; padding: 9px; background: #0d2a5e; border: 1px solid #1a4aff66; border-radius: 5px; color: #7aaeff; font-family: 'Exo 2', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+  .action-btn:hover { background: #1a3a7e; color: #fff; border-color: #3a8fff; }
+  .action-btn.gold { background: #2a1500; border-color: #ff8c0066; color: #ff9933; }
+  .action-btn.gold:hover { background: #3a2000; color: #ffb84d; border-color: #ff8c00; }
+  .action-btn.green { background: #052a10; border-color: #00cc6666; color: #33cc77; }
+  .action-btn.green:hover { background: #0a3a18; color: #66ffaa; border-color: #00cc66; }
+  .action-btn.outline { background: transparent; border-color: #1a4aff44; color: #4a7ab5; margin-top: 8px; }
+  .action-btn.outline:hover { border-color: #3a8fff; color: #8ab4ff; background: #1a4aff11; }
+
+  .all-rooms-btn { display: block; margin: 8px auto 4px; background: transparent; border: 1px solid #1a4aff44; color: #5a80b0; font-family: 'Exo 2', sans-serif; font-size: 12px; padding: 7px 18px; border-radius: 4px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; transition: all 0.2s; }
+  .all-rooms-btn:hover { border-color: #3a8fff; color: #8ab4ff; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(5,10,20,0.93); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #080f1e; border: 1px solid #3a8fff66; border-radius: 10px; width: min(560px, 94vw); max-height: 90vh; overflow-y: auto; padding: 26px; position: relative; }
+  .modal.owner-modal { border-color: #ff4444aa; }
+  .modal h2 { font-family: 'Rajdhani', sans-serif; font-size: 19px; font-weight: 700; color: #fff; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+  .modal-close { position: absolute; top: 14px; right: 14px; background: transparent; border: 1px solid #1a4aff33; color: #5a80b0; width: 27px; height: 27px; border-radius: 4px; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .modal-close:hover { border-color: #ff4444; color: #ff4444; }
+
+  .form-group { margin-bottom: 13px; }
+  .form-label { display: block; font-size: 11px; color: #3a8fff; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 5px; }
+  .form-input { width: 100%; background: #050a14; border: 1px solid #1a4aff44; border-radius: 5px; padding: 9px 12px; color: #e0eeff; font-family: 'Exo 2', sans-serif; font-size: 13px; outline: none; transition: border-color 0.2s; }
+  .form-input:focus { border-color: #3a8fff; }
+  .form-select { width: 100%; background: #050a14; border: 1px solid #1a4aff44; border-radius: 5px; padding: 9px 12px; color: #e0eeff; font-family: 'Exo 2', sans-serif; font-size: 13px; outline: none; }
+  .form-textarea { width: 100%; background: #050a14; border: 1px solid #1a4aff44; border-radius: 5px; padding: 9px 12px; color: #e0eeff; font-family: 'Exo 2', sans-serif; font-size: 13px; outline: none; resize: vertical; min-height: 75px; }
+  .form-textarea:focus, .form-select:focus { border-color: #3a8fff; }
+  .submit-btn { width: 100%; padding: 11px; background: #1a3a8e; border: 1px solid #3a8fff; border-radius: 5px; color: #fff; font-family: 'Exo 2', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; margin-top: 4px; }
+  .submit-btn:hover { background: #2a4aae; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid #1a4aff22; padding-bottom: 10px; flex-wrap: wrap; }
+  .tab-btn { padding: 6px 14px; background: transparent; border: 1px solid #1a4aff33; border-radius: 4px; color: #5a80b0; font-family: 'Exo 2', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+  .tab-btn.active { background: #1a4aff22; border-color: #3a8fff; color: #fff; }
+  .tab-btn:hover { border-color: #3a8fff; color: #8ab4ff; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .log-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .log-title { font-family: 'Rajdhani', sans-serif; font-size: 13px; color: #3a8fff; letter-spacing: 2px; text-transform: uppercase; }
+  .log-title.red { color: #ff6666; }
+  .log-count { font-size: 10px; background: #0d2a5e; color: #7aaeff; padding: 2px 8px; border-radius: 3px; }
+  .log-count.red { background: #2a0505; color: #ff8888; }
+  .log-empty { font-size: 12px; color: #2a4a6a; text-align: center; padding: 24px; border: 1px dashed #1a4aff22; border-radius: 6px; }
+  .log-entry { background: #050a14; border: 1px solid #1a4aff1a; border-radius: 6px; padding: 12px 14px; margin-bottom: 8px; }
+  .log-entry.report-entry { border-color: #00cc6622; }
+  .log-entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 4px; }
+  .log-username { font-weight: 600; font-size: 13px; color: #7aaeff; }
+  .log-username.gold { color: #ffb84d; }
+  .log-username.green { color: #33cc77; }
+  .log-time { font-size: 10px; color: #2a4a6a; }
+  .log-detail { font-size: 12px; color: #4a6a8a; line-height: 1.6; margin-top: 3px; }
+  .log-detail b { color: #3a6aaa; }
+  .log-actions { display: flex; gap: 6px; margin-top: 10px; }
+  .log-accept { flex: 1; padding: 7px; background: #052a10; border: 1px solid #00cc6655; border-radius: 4px; color: #33cc77; font-family: 'Exo 2', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+  .log-accept:hover { background: #0a3a18; border-color: #00cc66; color: #66ffaa; }
+  .log-deny { flex: 1; padding: 7px; background: #2a0505; border: 1px solid #ff2a2a44; border-radius: 4px; color: #ff6666; font-family: 'Exo 2', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+  .log-deny:hover { background: #3a0a0a; border-color: #ff4444; }
+  .log-badge { font-size: 10px; padding: 2px 8px; border-radius: 3px; font-weight: 600; letter-spacing: 1px; }
+  .badge-pending { background: #1a2a5e; color: #7aaeff; }
+  .badge-accepted { background: #052a10; color: #33cc77; }
+  .badge-denied { background: #2a0505; color: #ff6666; }
+
+  .code-box { display: flex; align-items: center; gap: 8px; background: #050a14; border: 1px solid #00cc6644; border-radius: 5px; padding: 8px 12px; margin-top: 6px; }
+  .code-val { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: #33cc77; letter-spacing: 3px; flex: 1; }
+  .code-copy { padding: 5px 10px; background: #052a10; border: 1px solid #00cc6644; border-radius: 4px; color: #33cc77; font-family: 'Exo 2', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+  .code-copy:hover { background: #0a3a18; }
+  .code-label { font-size: 10px; color: #2a6a3a; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+
+  /* STATUS CHECK */
+  .status-check-box { background: #050a14; border: 1px solid #1a4aff22; border-radius: 8px; padding: 16px; margin-top: 16px; }
+  .status-check-title { font-family: 'Rajdhani', sans-serif; font-size: 13px; color: #3a8fff; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+  .status-result { border-radius: 7px; padding: 16px 18px; margin-top: 14px; text-align: center; display: none; }
+  .status-result.accepted { background: #052a10; border: 1px solid #00cc6644; }
+  .status-result.denied { background: #2a0505; border: 1px solid #ff2a2a44; }
+  .status-result.pending { background: #0d1f3e; border: 1px solid #1a4aff33; }
+  .status-result .sr-icon { font-size: 32px; margin-bottom: 8px; }
+  .status-result .sr-title { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .status-result.accepted .sr-title { color: #33cc77; }
+  .status-result.denied .sr-title { color: #ff6666; }
+  .status-result.pending .sr-title { color: #7aaeff; }
+  .status-result .sr-sub { font-size: 12px; margin-top: 6px; color: #5a8a6a; }
+  .status-result.denied .sr-sub { color: #8a5a5a; }
+  .status-result.pending .sr-sub { color: #4a6a8a; }
+  .sr-member-card { display: flex; align-items: center; gap: 10px; background: #0a1e0a; border: 1px solid #00cc6622; border-radius: 6px; padding: 10px 14px; margin-top: 12px; text-align: left; }
+  .sr-avatar { width: 38px; height: 38px; border-radius: 50%; background: #0d3a1a; border: 2px solid #00cc6644; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .sr-name { font-weight: 600; font-size: 14px; color: #66ffaa; }
+  .sr-role { font-size: 11px; color: #2a8a4a; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+  .sr-discord-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 16px; background: #3a2a8e; border: none; border-radius: 5px; color: #c0b4ff; font-family: 'Exo 2', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: background 0.2s; }
+  .sr-discord-btn:hover { background: #4a3aae; color: #fff; }
+
+  .owner-panel-header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #ff2a2a22; }
+  .owner-badge { background: #2a0505; border: 1px solid #ff4444; color: #ff8888; font-size: 11px; font-family: 'Exo 2', sans-serif; padding: 4px 12px; border-radius: 4px; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
+  .owner-title { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: #fff; letter-spacing: 2px; text-transform: uppercase; }
+  .summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+  .summary-card { background: #050a14; border: 1px solid #1a4aff1a; border-radius: 6px; padding: 12px; text-align: center; }
+  .summary-num { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; color: #3a8fff; }
+  .summary-num.gold { color: #ffb84d; }
+  .summary-num.green { color: #33cc77; }
+  .summary-label { font-size: 10px; color: #2a4a6a; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+  .staff-discord-banner { display: flex; align-items: center; gap: 14px; background: #1a1030; border: 1px solid #5a4aee66; border-radius: 8px; padding: 16px 18px; margin-bottom: 20px; }
+  .sdb-icon { font-size: 28px; flex-shrink: 0; }
+  .sdb-text { flex: 1; }
+  .sdb-title { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; color: #c0b4ff; letter-spacing: 1px; text-transform: uppercase; }
+  .sdb-sub { font-size: 12px; color: #7a6ab8; margin-top: 3px; line-height: 1.5; }
+  .sdb-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 16px; background: #5865f2; border: none; border-radius: 5px; color: #fff; font-family: 'Exo 2', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: background 0.2s; }
+  .sdb-btn:hover { background: #4752d4; }
+  .divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; }
+  .divider-line { flex: 1; height: 1px; background: #1a4aff22; }
+  .divider-text { font-size: 10px; color: #2a4a6a; letter-spacing: 2px; text-transform: uppercase; }
+
+  .success-box { background: #052a10; border: 1px solid #00cc6644; border-radius: 6px; padding: 14px 16px; text-align: center; margin-bottom: 14px; }
+  .success-box p { color: #33cc77; font-size: 13px; }
+  .success-box strong { display: block; font-size: 15px; margin-bottom: 4px; color: #66ffaa; }
+  .footer { text-align: center; padding: 20px; border-top: 1px solid #1a4aff1a; font-size: 11px; color: #2a4a6a; letter-spacing: 1px; text-transform: uppercase; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">MOROCCO <span>NIGHT</span></div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showRoom('all')">All Rooms</button>
+    <button class="nav-btn" onclick="showRoom(1)">Members</button>
+    <button class="nav-btn" onclick="showRoom(2)">Staff</button>
+    <button class="nav-btn" onclick="showRoom(3)">Report</button>
+    <button class="owner-nav-btn" onclick="openModal('ownerlog')">&#128274; Owner Log</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1><em>Morocco</em> Night</h1>
+  <p>Official Server Portal &mdash; Roblox Map Community</p>
+  <div class="status-bar">
+    <div class="status-item"><div class="dot"></div> Server Online</div>
+    <div class="status-item"><div class="dot blue"></div> Map Active</div>
+    <div class="status-item"><div class="dot"></div> 3 Rooms Open</div>
+  </div>
+</div>
+
+<div style="text-align:center;padding:14px 0 2px;">
+  <button class="all-rooms-btn" onclick="showRoom('all')">&#8592; View All Rooms</button>
+</div>
+
+<div class="rooms-grid" id="rooms-grid">
+
+  <!-- ROOM 1 -->
+  <div class="room-card visible" id="card-1">
+    <div class="room-header">
+      <div class="room-icon icon-blue">&#128100;</div>
+      <div><div class="room-num">Room 01</div><div class="room-title">Members</div></div>
+    </div>
+    <div class="room-body">
+      <p class="room-desc">Join the Morocco Night community! Apply below. Once accepted you'll get a code and a Discord invite from the owner.</p>
+      <div class="room-features">
+        <div class="feature"><div class="feature-icon">&#127918;</div> Play the Roblox map</div>
+        <div class="feature"><div class="feature-icon">&#128172;</div> Join the Discord server</div>
+        <div class="feature"><div class="feature-icon">&#10003;</div> Check your application status</div>
+      </div>
+      <div class="links-row">
+        <a class="link-btn link-discord" href="https://discord.gg/UTvj6Ce4" target="_blank">&#128172; Discord</a>
+        <a class="link-btn link-roblox" href="https://www.roblox.com/games/134947364713139/Morocco-Night" target="_blank">&#127918; Play Map</a>
+      </div>
+      <button class="action-btn" onclick="openModal('join')">Apply to Join</button>
+      <button class="action-btn outline" onclick="openModal('checkstatus')">&#128269; Check My Status</button>
+    </div>
+  </div>
+
+  <!-- ROOM 2 -->
+  <div class="room-card visible" id="card-2">
+    <div class="room-header">
+      <div class="room-icon icon-gold">&#11088;</div>
+      <div><div class="room-num">Room 02</div><div class="room-title">Staff Panel</div></div>
+    </div>
+    <div class="room-body">
+      <p class="room-desc">Want to join the staff team? Apply via our staff Discord. Already staff? Login to manage applications.</p>
+      <div class="room-features">
+        <div class="feature"><div class="feature-icon">&#128172;</div> Apply via Staff Discord</div>
+        <div class="feature"><div class="feature-icon">&#128101;</div> Support team tools</div>
+        <div class="feature"><div class="feature-icon">&#128274;</div> Staff login</div>
+      </div>
+      <div class="links-row">
+        <a class="link-btn link-discord" href="https://discord.gg/hwFVcBem" target="_blank">&#128172; Staff Discord</a>
+        <button class="link-btn" onclick="openModal('stafflogin')" style="cursor:pointer;background:#1a3a00;color:#aaff88;border:none;">&#128274; Staff Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROOM 3 -->
+  <div class="room-card visible" id="card-3">
+    <div class="room-header">
+      <div class="room-icon icon-green">&#9888;</div>
+      <div><div class="room-num">Room 03</div><div class="room-title">Report Player</div></div>
+    </div>
+    <div class="room-body">
+      <p class="room-desc">Report rule-breakers, hackers, or inappropriate behavior on the map. Our staff reviews all reports promptly.</p>
+      <div class="room-features">
+        <div class="feature"><div class="feature-icon">&#128683;</div> Report hackers</div>
+        <div class="feature"><div class="feature-icon">&#128248;</div> Submit evidence</div>
+        <div class="feature"><div class="feature-icon">&#10003;</div> Fast staff review</div>
+      </div>
+      <button class="action-btn green" onclick="openModal('report')">File Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- JOIN MODAL -->
+<div class="modal-overlay" id="modal-join">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('join')">&#x2715;</button>
+    <h2>&#128100; Apply to Join</h2>
+    <div id="join-form-area">
+      <div class="form-group"><label class="form-label">Roblox Username</label><input class="form-input" type="text" id="join-username" placeholder="Your Roblox username..." /></div>
+      <div class="form-group"><label class="form-label">Discord Tag</label><input class="form-input" type="text" id="join-discord" placeholder="username or user#0000" /></div>
+      <div class="form-group"><label class="form-label">Age</label><input class="form-input" type="number" id="join-age" placeholder="Your age..." min="1" max="99" /></div>
+      <div class="form-group"><label class="form-label">How did you find us?</label>
+        <select class="form-select" id="join-found"><option value="">Select...</option><option>From a friend</option><option>Roblox search</option><option>Discord</option><option>Social media</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Why do you want to join?</label><textarea class="form-textarea" id="join-reason" placeholder="Tell us why you want to join Morocco Night..."></textarea></div>
+      <div class="form-group"><label class="form-label">Have you played the map before?</label>
+        <select class="form-select" id="join-played"><option value="">Select...</option><option>Yes, many times</option><option>Yes, a few times</option><option>No, first time</option></select>
+      </div>
+      <button class="submit-btn" onclick="submitJoin()">Submit Application</button>
+    </div>
+    <div id="join-success" style="display:none;">
+      <div class="success-box"><strong>&#10003; Application Submitted!</strong><p>The owner will review it. If accepted you'll receive a code — use it to check your status here.</p></div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <a class="link-btn link-discord" style="flex:1;padding:10px;" href="https://discord.gg/UTvj6Ce4" target="_blank">&#128172; Discord</a>
+        <a class="link-btn link-roblox" style="flex:1;padding:10px;" href="https://www.roblox.com/games/134947364713139/Morocco-Night" target="_blank">&#127918; Play Map</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECK STATUS MODAL -->
+<div class="modal-overlay" id="modal-checkstatus">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('checkstatus')">&#x2715;</button>
+    <h2>&#128269; Check My Status</h2>
+    <p style="font-size:13px;color:#5a80b0;margin-bottom:18px;line-height:1.6;">Enter the acceptance code the owner gave you to see your membership status.</p>
+    <div class="form-group"><label class="form-label">Your Acceptance Code</label>
+      <input class="form-input" type="text" id="check-code" placeholder="e.g. MN-A7X2..." style="letter-spacing:2px;font-family:'Rajdhani',sans-serif;font-size:16px;" onkeydown="if(event.key==='Enter')checkStatus()" />
+    </div>
+    <button class="submit-btn" onclick="checkStatus()">Check Status</button>
+    <div id="status-result-accepted" class="status-result accepted">
+      <div class="sr-icon">&#127881;</div>
+      <div class="sr-title">You are Accepted!</div>
+      <div class="sr-member-card">
+        <div class="sr-avatar">&#128100;</div>
+        <div><div class="sr-name" id="sr-name-display">—</div><div class="sr-role">&#10003; Official Member — Morocco Night</div></div>
+      </div>
+      <div class="sr-sub" style="margin-top:10px;">Welcome to the community! Join the Discord to get your member role.</div>
+      <a class="sr-discord-btn" href="https://discord.gg/UTvj6Ce4" target="_blank">&#128172; Join Discord Now</a>
+    </div>
+    <div id="status-result-denied" class="status-result denied">
+      <div class="sr-icon">&#10060;</div>
+      <div class="sr-title">Application Denied</div>
+      <div class="sr-sub">Unfortunately your application was not accepted this time. You may re-apply later.</div>
+    </div>
+    <div id="status-result-notfound" class="status-result pending">
+      <div class="sr-icon">&#10067;</div>
+      <div class="sr-title">Code Not Found</div>
+      <div class="sr-sub">This code doesn't match any application. Double-check the code the owner sent you.</div>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF LOGIN -->
+<div class="modal-overlay" id="modal-stafflogin">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('stafflogin')">&#x2715;</button>
+    <h2>&#128274; Staff Login</h2>
+    <div class="staff-discord-banner">
+      <div class="sdb-icon">&#128172;</div>
+      <div class="sdb-text">
+        <div class="sdb-title">Want to apply for staff?</div>
+        <div class="sdb-sub">Join our staff Discord server to submit your application.</div>
+        <a class="sdb-btn" href="https://discord.gg/hwFVcBem" target="_blank">&#128172; Join Staff Discord</a>
+      </div>
+    </div>
+    <div class="divider"><div class="divider-line"></div><div class="divider-text">Already Staff? Login Below</div><div class="divider-line"></div></div>
+    <div id="stafflogin-form">
+      <div class="form-group"><label class="form-label">Roblox Username</label><input class="form-input" type="text" id="sl-user" placeholder="Your username..." /></div>
+      <div class="form-group"><label class="form-label">Your Role</label>
+        <select class="form-select" id="sl-role"><option value="">Select role...</option><option>Trial Staff</option><option>Support</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Staff Code</label><input class="form-input" type="password" id="sl-code" placeholder="Enter staff code..." /></div>
+      <button class="submit-btn" style="background:#2a1500;border-color:#ff8c00;color:#ffb84d;" onclick="staffLogin()">Enter Staff Panel</button>
+    </div>
+    <div id="stafflogin-panel" style="display:none;">
+      <div class="tabs">
+        <button class="tab-btn active" id="stab-members" onclick="switchStaffTab('members',this)">&#128100; Members <span id="sc-members" class="log-count">0</span></button>
+      </div>
+      <div class="tab-panel active" id="stab-panel-members">
+        <div class="log-title-row"><span class="log-title">Member Applications</span><span class="log-count" id="lc-member">0</span></div>
+        <div id="log-members-list"><div class="log-empty">No member applications yet.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OWNER LOG -->
+<div class="modal-overlay" id="modal-ownerlog">
+  <div class="modal owner-modal">
+    <button class="modal-close" onclick="closeModal('ownerlog')">&#x2715;</button>
+    <div class="owner-panel-header">
+      <span class="owner-badge">&#128081; Owner</span>
+      <span class="owner-title">Full Activity Log</span>
+    </div>
+    <div class="summary-row">
+      <div class="summary-card"><div class="summary-num" id="sum-members">0</div><div class="summary-label">Member Apps</div></div>
+      <div class="summary-card"><div class="summary-num gold" id="sum-accepted">0</div><div class="summary-label">Accepted</div></div>
+      <div class="summary-card"><div class="summary-num green" id="sum-reports">0</div><div class="summary-label">Reports</div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="otab-members" onclick="switchOwnerTab('members',this)">&#128100; Members <span id="oc-members" class="log-count">0</span></button>
+      <button class="tab-btn" id="otab-reports" onclick="switchOwnerTab('reports',this)">&#9888; Reports <span id="oc-reports" class="log-count red">0</span></button>
+    </div>
+    <div class="tab-panel active" id="otab-panel-members">
+      <div class="log-title-row"><span class="log-title">Member Applications</span></div>
+      <div id="owner-log-members"><div class="log-empty">No member applications yet.</div></div>
+    </div>
+    <div class="tab-panel" id="otab-panel-reports">
+      <div class="log-title-row"><span class="log-title red">Player Reports</span></div>
+      <div id="owner-log-reports"><div class="log-empty">No reports yet.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="modal-overlay" id="modal-report">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('report')">&#x2715;</button>
+    <h2>&#9888; Report Player</h2>
+    <div id="report-form-area">
+      <div class="form-group"><label class="form-label">Your Username</label><input class="form-input" type="text" id="rep-you" placeholder="Your Roblox username..." /></div>
+      <div class="form-group"><label class="form-label">Reported Player</label><input class="form-input" type="text" id="rep-player" placeholder="Player to report..." /></div>
+      <div class="form-group"><label class="form-label">Reason</label>
+        <select class="form-select" id="rep-reason"><option value="">Select reason...</option><option>Hacking / Exploiting</option><option>Harassment</option><option>Spamming</option><option>Inappropriate Behavior</option><option>Bypassing Rules</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="rep-desc" placeholder="Describe what happened..."></textarea></div>
+      <div class="form-group"><label class="form-label">Evidence Link (optional)</label><input class="form-input" type="text" id="rep-evidence" placeholder="Screenshot or video link..." /></div>
+      <button class="submit-btn" style="background:#052a10;border-color:#00cc66;color:#33cc77;" onclick="submitReport()">Submit Report</button>
+    </div>
+    <div id="report-success" style="display:none;">
+      <div class="success-box"><strong>&#10003; Report Submitted!</strong><p>Our staff will review this as soon as possible. Thank you.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">MOROCCO NIGHT &copy; 2025 &mdash; Official Roblox Map Community Portal</div>
+
+<script>
+  var memberApps = [];
+  var reportsList = [];
+
+  function genCode(username) {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var rand = '';
+    for (var i = 0; i < 4; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+    return 'MN-' + rand + '-' + username.substring(0,3).toUpperCase();
+  }
+
+  function showRoom(n) {
+    var cards = document.querySelectorAll('.room-card');
+    var btns = document.querySelectorAll('.nav-btn');
+    btns.forEach(function(b){ b.classList.remove('active'); });
+    if (n === 'all') {
+      cards.forEach(function(c){ c.classList.add('visible'); });
+      btns[0].classList.add('active');
+      document.getElementById('rooms-grid').style.gridTemplateColumns = 'repeat(2,1fr)';
+    } else {
+      cards.forEach(function(c){ c.classList.remove('visible'); });
+      document.getElementById('card-' + n).classList.add('visible');
+      btns[n].classList.add('active');
+      document.getElementById('rooms-grid').style.gridTemplateColumns = '1fr';
+    }
+  }
+
+  function openModal(name) {
+    document.getElementById('modal-' + name).classList.add('open');
+    if (name === 'ownerlog') renderOwnerLog();
+  }
+  function closeModal(name) {
+    document.getElementById('modal-' + name).classList.remove('open');
+    if (name === 'checkstatus') {
+      document.getElementById('check-code').value = '';
+      ['accepted','denied','notfound'].forEach(function(s){ document.getElementById('status-result-'+s).style.display='none'; });
+    }
+  }
+  document.querySelectorAll('.modal-overlay').forEach(function(el){
+    el.addEventListener('click', function(e){ if(e.target===el) el.classList.remove('open'); });
+  });
+
+  function nowStr() {
+    var d = new Date();
+    return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) + ' · ' + d.toLocaleDateString();
+  }
+
+  function submitJoin() {
+    var u = document.getElementById('join-username').value.trim();
+    var disc = document.getElementById('join-discord').value.trim();
+    var age = document.getElementById('join-age').value.trim();
+    var found = document.getElementById('join-found').value;
+    var reason = document.getElementById('join-reason').value.trim();
+    var played = document.getElementById('join-played').value;
+    if (!u || !reason) { alert('Please fill in your username and reason.'); return; }
+    memberApps.unshift({ id: Date.now(), username: u, discord: disc||'N/A', age: age||'N/A', found: found||'N/A', reason: reason, played: played||'N/A', time: nowStr(), status: 'pending', code: null });
+    document.getElementById('join-form-area').style.display = 'none';
+    document.getElementById('join-success').style.display = 'block';
+    renderAll(); updateCounts();
+  }
+
+  function submitReport() {
+    var you = document.getElementById('rep-you').value.trim();
+    var player = document.getElementById('rep-player').value.trim();
+    var reason = document.getElementById('rep-reason').value;
+    var desc = document.getElementById('rep-desc').value.trim();
+    var evidence = document.getElementById('rep-evidence').value.trim();
+    if (!you || !player || !reason || !desc) { alert('Please fill in all required fields.'); return; }
+    reportsList.unshift({ id: Date.now(), reporter: you, player: player, reason: reason, desc: desc, evidence: evidence||'None', time: nowStr(), status: 'pending' });
+    document.getElementById('report-form-area').style.display = 'none';
+    document.getElementById('report-success').style.display = 'block';
+    updateCounts();
+  }
+
+  function checkStatus() {
+    var code = document.getElementById('check-code').value.trim().toUpperCase();
+    ['accepted','denied','notfound'].forEach(function(s){ document.getElementById('status-result-'+s).style.display='none'; });
+    if (!code) return;
+    var found = null;
+    memberApps.forEach(function(a){ if (a.code && a.code === code) found = a; });
+    if (!found) {
+      document.getElementById('status-result-notfound').style.display = 'block';
+    } else if (found.status === 'accepted') {
+      document.getElementById('sr-name-display').textContent = found.username;
+      document.getElementById('status-result-accepted').style.display = 'block';
+    } else if (found.status === 'denied') {
+      document.getElementById('status-result-denied').style.display = 'block';
+    } else {
+      document.getElementById('status-result-notfound').style.display = 'block';
+    }
+  }
+
+  function updateCounts() {
+    var mp = memberApps.filter(function(a){ return a.status==='pending'; }).length;
+    var ac = memberApps.filter(function(a){ return a.status==='accepted'; }).length;
+    function s(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; }
+    s('sc-members', mp);
+    s('lc-member', memberApps.length);
+    s('oc-members', mp);
+    s('oc-reports', reportsList.length);
+    s('sum-members', memberApps.length);
+    s('sum-accepted', ac);
+    s('sum-reports', reportsList.length);
+  }
+
+  function memberEntryHTML(app, prefix) {
+    var badge = app.status==='accepted'?'<span class="log-badge badge-accepted">Accepted</span>':app.status==='denied'?'<span class="log-badge badge-denied">Denied</span>':'<span class="log-badge badge-pending">Pending</span>';
+    var codeSection = app.status==='accepted' && app.code ? '<div style="margin-top:8px;"><div class="code-label">Acceptance Code — share with member</div><div class="code-box"><span class="code-val">'+app.code+'</span><button class="code-copy" onclick="copyCode(\''+app.code+'\',this)">Copy</button></div></div>' : '';
+    var actions = app.status==='pending' ? '<div class="log-actions"><button class="log-accept" onclick="updateApp('+app.id+',\'accepted\',\''+prefix+'\')">&#10003; Accept &amp; Generate Code</button><button class="log-deny" onclick="updateApp('+app.id+',\'denied\',\''+prefix+'\')">&#x2715; Deny</button></div>' : '';
+    return '<div class="log-entry"><div class="log-entry-header"><span class="log-username">&#128100; '+app.username+'</span>'+badge+'</div>'
+      +'<div class="log-detail"><b>Discord:</b> '+app.discord+' &nbsp;|&nbsp; <b>Age:</b> '+app.age+' &nbsp;|&nbsp; <b>Found us:</b> '+app.found+'</div>'
+      +'<div class="log-detail"><b>Played before:</b> '+app.played+'</div>'
+      +'<div class="log-detail"><b>Reason:</b> '+app.reason+'</div>'
+      +'<div class="log-time">'+app.time+'</div>'
+      + codeSection + actions + '</div>';
+  }
+
+  function reportEntryHTML(rep) {
+    var badge = rep.status==='reviewed'?'<span class="log-badge badge-accepted">Reviewed</span>':'<span class="log-badge badge-pending">New</span>';
+    return '<div class="log-entry report-entry"><div class="log-entry-header"><span class="log-username green">&#9888; '+rep.player+'</span>'+badge+'</div>'
+      +'<div class="log-detail"><b>Reported by:</b> '+rep.reporter+' &nbsp;|&nbsp; <b>Reason:</b> '+rep.reason+'</div>'
+      +'<div class="log-detail"><b>Description:</b> '+rep.desc+'</div>'
+      +(rep.evidence!=='None'?'<div class="log-detail"><b>Evidence:</b> '+rep.evidence+'</div>':'')
+      +'<div class="log-time">'+rep.time+'</div>'
+      +(rep.status==='pending'?'<div class="log-actions"><button class="log-accept" onclick="markReportReviewed('+rep.id+')">&#10003; Mark Reviewed</button></div>':'')
+      +'</div>';
+  }
+
+  function renderAll() {
+    var ml = document.getElementById('log-members-list');
+    var oml = document.getElementById('owner-log-members');
+    var rl = document.getElementById('owner-log-reports');
+    if (ml) ml.innerHTML = memberApps.length ? memberApps.map(function(a){ return memberEntryHTML(a,'staff'); }).join('') : '<div class="log-empty">No member applications yet.</div>';
+    if (oml) oml.innerHTML = memberApps.length ? memberApps.map(function(a){ return memberEntryHTML(a,'owner'); }).join('') : '<div class="log-empty">No member applications yet.</div>';
+    if (rl) rl.innerHTML = reportsList.length ? reportsList.map(function(r){ return reportEntryHTML(r); }).join('') : '<div class="log-empty">No reports yet.</div>';
+    updateCounts();
+  }
+
+  function renderOwnerLog() { renderAll(); }
+
+  function updateApp(id, status, prefix) {
+    memberApps.forEach(function(a){
+      if (a.id === id) {
+        a.status = status;
+        if (status === 'accepted' && !a.code) a.code = genCode(a.username);
+      }
+    });
+    renderAll();
+  }
+
+  function markReportReviewed(id) {
+    reportsList.forEach(function(r){ if(r.id===id) r.status='reviewed'; });
+    renderAll();
+  }
+
+  function copyCode(code, btn) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(code).then(function(){ btn.textContent = 'Copied!'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1500); });
+    } else {
+      btn.textContent = 'Copied!'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1500);
+    }
+  }
+
+  function staffLogin() {
+    var user = document.getElementById('sl-user').value.trim();
+    var role = document.getElementById('sl-role').value;
+    if (!user || !role) { alert('Please enter your username and role.'); return; }
+    document.getElementById('stafflogin-form').style.display = 'none';
+    document.getElementById('stafflogin-panel').style.display = 'block';
+    renderAll();
+  }
+
+  function switchStaffTab(name, btn) {
+    document.querySelectorAll('#modal-stafflogin .tab-btn').forEach(function(b){ b.classList.remove('active'); });
+    document.querySelectorAll('#modal-stafflogin .tab-panel').forEach(function(p){ p.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('stab-panel-'+name).classList.add('active');
+  }
+
+  function switchOwnerTab(name, btn) {
+    document.querySelectorAll('#modal-ownerlog .tab-btn').forEach(function(b){ b.classList.remove('active'); });
+    document.querySelectorAll('#modal-ownerlog .tab-panel').forEach(function(p){ p.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('otab-panel-'+name).classList.add('active');
+  }
+</script>
+</body>
+</html>
